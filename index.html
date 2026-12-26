@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>✨ New Year English Quiz • Pro Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #060e1f;
+      --bg-mid: #0d213f;
+      --glass: rgba(14, 33, 62, 0.75);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --gold: #ffd166;
+      --gold-glow: rgba(255, 209, 102, 0.35);
+      --emerald: #06d6a0;
+      --crimson: #ef476f;
+      --orange: #f77f00;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top center, #13315c 0%, #060e1f 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow-x: hidden;
+      padding: 28px 16px 18px;
+      position: relative;
+    }
+
+    /* Фоновый Canvas (снег + конфетти) */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Новогодняя гирлянда сверху */
+    .garland {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 28px;
+      display: flex;
+      justify-content: space-around;
+      pointer-events: none;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    .bulb {
+      width: 12px;
+      height: 16px;
+      border-radius: 50% 50% 60% 60%;
+      margin-top: -2px;
+      position: relative;
+      animation: twinkle 1.4s infinite alternate ease-in-out;
+    }
+
+    .bulb::before {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 3px;
+      width: 6px;
+      height: 5px;
+      background: #222;
+      border-radius: 2px;
+    }
+
+    .bulb:nth-child(4n+1) { background: #ff4d6d; box-shadow: 0 4px 14px #ff4d6d; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #ffd166; box-shadow: 0 4px 14px #ffd166; animation-delay: 0.4s; }
+    .bulb:nth-child(4n+3) { background: #06d6a0; box-shadow: 0 4px 14px #06d6a0; animation-delay: 0.8s; }
+    .bulb:nth-child(4n+4) { background: #4cc9f0; box-shadow: 0 4px 14px #4cc9f0; animation-delay: 1.2s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.35; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    /* Основной контейнер */
+    .app-wrapper {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    /* Шапка */
+    .header {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .round-badge {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.3px;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-main);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .pill-btn.timer-active {
+      background: rgba(239, 71, 111, 0.25);
+      border-color: var(--crimson);
+      color: #ff9eb5;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 71, 111, 0.4); }
+      50% { box-shadow: 0 0 0 8px rgba(239, 71, 111, 0); }
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 120px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 5%;
+      background: linear-gradient(90deg, #f77f00, #ffd166);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Центральная карточка вопроса */
+    .quiz-card {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 209, 102, 0.4);
+      border-radius: 26px;
+      padding: 32px 36px 24px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), inset 0 0 30px rgba(255, 209, 102, 0.04);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      min-height: 390px;
+      justify-content: space-between;
+      animation: fadeSlide 0.35s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .question-text {
+      font-size: clamp(1.3rem, 2.5vw, 1.7rem);
+      font-weight: 700;
+      line-height: 1.38;
+      max-width: 780px;
+      margin-bottom: 18px;
+    }
+
+    .emoji-box {
+      font-size: clamp(2.6rem, 5vw, 3.8rem);
+      margin-bottom: 18px;
+      letter-spacing: 8px;
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,0.4));
+    }
+
+    /* Варианты ответов */
+    .options-grid {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .options-grid.tf-mode {
+      flex-direction: row;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .opt-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-main);
+      padding: 14px 22px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+
+    .options-grid.tf-mode .opt-btn {
+      flex: 1;
+      max-width: 220px;
+      text-align: center;
+      font-size: 1.25rem;
+      padding: 18px;
+    }
+
+    .opt-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .opt-btn.correct {
+      background: rgba(6, 214, 160, 0.22);
+      border-color: var(--emerald);
+      color: #80ffdb;
+      box-shadow: 0 0 18px rgba(6, 214, 160, 0.25);
+    }
+
+    .opt-btn.wrong {
+      background: rgba(239, 71, 111, 0.22);
+      border-color: var(--crimson);
+      color: #ff9eb5;
+    }
+
+    .reveal-btn {
+      background: linear-gradient(135deg, #ef476f, #d90429);
+      border: none;
+      color: white;
+      padding: 14px 30px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(239, 71, 111, 0.35);
+      transition: all 0.2s ease;
+      margin: 10px 0 16px;
+    }
+
+    .reveal-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 8px 25px rgba(239, 71, 111, 0.5);
+    }
+
+    /* Блок с ответом и фактом */
+    .feedback-box {
+      display: none;
+      width: 100%;
+      max-width: 720px;
+      background: rgba(10, 24, 48, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 14px 20px;
+      margin-bottom: 16px;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    .feedback-box.visible {
+      display: block;
+    }
+
+    .feedback-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .feedback-fact {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Навигация */
+    .nav-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+
+    .nav-btn {
+      padding: 11px 24px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-prev {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+    }
+
+    .nav-prev:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .nav-prev:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .nav-next {
+      background: linear-gradient(135deg, #f77f00, #fcbf49);
+      color: #091326;
+      box-shadow: 0 4px 16px rgba(247, 127, 0, 0.35);
+    }
+
+    .nav-next:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(247, 127, 0, 0.5);
+    }
+
+    .nav-next:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Табло команд */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .team-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .team-name {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: var(--gold);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 5px 8px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .team-name:focus {
+      border-color: var(--gold);
+    }
+
+    .score-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .score-val {
+      font-size: 1.6rem;
+      font-weight: 800;
+      min-width: 38px;
+      text-align: center;
+    }
+
+    .score-btn {
+      width: 34px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .score-btn:hover { transform: scale(1.06); filter: brightness(1.15); }
+    .score-btn:active { transform: scale(0.95); }
+    .btn-minus { background: #c92a3e; }
+    .btn-plus1 { background: #12946f; }
+    .btn-plus2 { background: #0975a8; }
+
+    /* Адаптивность для мобильных / узких экранов */
+    @media (max-width: 720px) {
+      .scoreboard { grid-template-columns: 1fr; }
+      .quiz-card { padding: 22px 18px; min-height: 340px; }
+      .options-grid.tf-mode { flex-direction: column; align-items: center; }
+      .options-grid.tf-mode .opt-btn { width: 100%; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="fx-canvas"></canvas>
+  <div class="garland" id="garland"></div>
+
+  <div class="app-wrapper">
+    <!-- Верхняя панель -->
+    <header class="header">
+      <div class="round-badge" id="round-badge">Round 1</div>
+      <div class="header-controls">
+        <button class="pill-btn" id="timer-btn" title="Start 15s countdown">⏱️ 15s</button>
+        <button class="pill-btn" id="sound-btn" title="Toggle sound">🔊 Sound On</button>
+        <div class="progress-wrap">
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <span id="progress-text">1 / 20</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Карточка с вопросом -->
+    <main class="quiz-card" id="quiz-card">
+      <div class="question-text" id="question-text">Loading...</div>
+      <div class="emoji-box" id="emoji-box" style="display:none;"></div>
+      <div class="options-grid" id="options-grid"></div>
+
+      <div class="feedback-box" id="feedback-box">
+        <div class="feedback-title" id="feedback-title"></div>
+        <div class="feedback-fact" id="feedback-fact"></div>
+      </div>
+
+      <div class="nav-bar">
+        <button class="nav-btn nav-prev" id="prev-btn">◀ Previous</button>
+        <button class="nav-btn nav-next" id="next-btn">Next ▶</button>
+      </div>
+    </main>
+
+    <!-- Табло 3 команд -->
+    <footer class="scoreboard">
+      <div class="team-card">
+        <input class="team-name" id="team-name-0" value="🦊 Arctic Foxes" maxlength="22" />
+        <div class="score-controls">
+          <button class="score-btn btn-minus" onclick="changeScore(0, -1)">-1</button>
+          <span class="score-val" id="score-0">0</span>
+          <button class="score-btn btn-plus1" onclick="changeScore(0, 1)">+1</button>
+          <button class="score-btn btn-plus2" onclick="changeScore(0, 2)">+2</button>
+        </div>
+      </div>
+      <div class="team-card">
+        <input class="team-name" id="team-name-1" value="🦉 Midnight Owls" maxlength="22" />
+        <div class="score-controls">
+          <button class="score-btn btn-minus" onclick="changeScore(1, -1)">-1</button>
+          <span class="score-val" id="score-1">0</span>
+          <button class="score-btn btn-plus1" onclick="changeScore(1, 1)">+1</button>
+          <button class="score-btn btn-plus2" onclick="changeScore(1, 2)">+2</button>
+        </div>
+      </div>
+      <div class="team-card">
+        <input class="team-name" id="team-name-2" value="❄️ Frost Giants" maxlength="22" />
+        <div class="score-controls">
+          <button class="score-btn btn-minus" onclick="changeScore(2, -1)">-1</button>
+          <span class="score-val" id="score-2">0</span>
+          <button class="score-btn btn-plus1" onclick="changeScore(2, 1)">+1</button>
+          <button class="score-btn btn-plus2" onclick="changeScore(2, 2)">+2</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      // --- ROUND 1: WORLD TRADITIONS & TRIVIA ---
+      {
+        round: "Round 1 • Global Traditions (1 pt)",
+        type: "choice",
+        question: "In Scotland, New Year's Eve has a famous traditional name. What is it?",
+        options: ["A) Yule Night", "B) Hogmanay", "C) Frost Eve", "D) Winter Solstice"],
+        answer: "B) Hogmanay",
+        fact: "Celebrations often include 'first-footing' — the first guest to enter your home brings symbolic gifts like coal or shortbread!"
+      },
+      {
+        round: "Round 1 • Global Traditions (1 pt)",
+        type: "choice",
+        question: "Why do people in Colombia run around the block with an empty suitcase at midnight?",
+        options: ["A) To lose holiday weight", "B) To leave bad luck behind", "C) To have a year full of travel", "D) To find a better job"],
+        answer: "C) To have a year full of travel",
+        fact: "They believe walking or running with an empty suitcase right after midnight brings exciting trips in the New Year!"
+      },
+      {
+        round: "Round 1 • Global Traditions (1 pt)",
+        type: "choice",
+        question: "In Japan, Buddhist temples ring their bells 108 times on New Year's Eve. What does 108 represent?",
+        options: ["A) Lucky stars in the winter sky", "B) Human desires and weaknesses", "C) The first 108 emperors of Japan", "D) Months in nine years"],
+        answer: "B) Human desires and weaknesses",
+        fact: "This ritual is called 'Joya no Kane'. Each ring helps clear away one of the 108 earthly temptations."
+      },
+      {
+        round: "Round 1 • Global Traditions (1 pt)",
+        type: "choice",
+        question: "Which country is the very first inhabited territory in the world to welcome the New Year?",
+        options: ["A) New Zealand", "B) Australia", "C) Japan", "D) Kiribati"],
+        answer: "D) Kiribati",
+        fact: "Kiritimati (Christmas Island) in Kiribati is in the UTC+14 time zone — the earliest on Earth!"
+      },
+      {
+        round: "Round 1 • Global Traditions (1 pt)",
+        type: "choice",
+        question: "In Denmark, people smash old plates against their friends' front doors. What does a huge pile of broken plates mean?",
+        options: ["A) You have many loyal friends", "B) You forgot to invite them inside", "C) You need to buy a new house", "D) Your neighbors are angry at you"],
+        answer: "A) You have many loyal friends",
+        fact: "Waking up to a mountain of broken dishes on January 1st is considered great luck and a sign of popularity."
+      },
+      {
+        round: "Round 1 • Global Traditions (1 pt)",
+        type: "choice",
+        question: "When did the famous Times Square New Year's Ball Drop in New York happen for the first time?",
+        options: ["A) 1865", "B) 1907", "C) 1945", "D) 1972"],
+        answer: "B) 1907",
+        fact: "The first ball was made of iron and wood and lit with 100 lightbulbs to welcome the year 1908!"
+      },
+
+      // --- ROUND 2: MYTH OR REALITY? ---
+      {
+        round: "Round 2 • Myth or Reality? (1 pt)",
+        type: "tf",
+        question: "The famous song 'Jingle Bells' was originally written for Thanksgiving, NOT Christmas or New Year.",
+        options: ["TRUE", "FALSE"],
+        answer: "TRUE",
+        fact: "Written in 1857 by James Lord Pierpont, it was originally titled 'One Horse Open Sleigh' for a Thanksgiving program."
+      },
+      {
+        round: "Round 2 • Myth or Reality? (1 pt)",
+        type: "tf",
+        question: "In Estonia, people try to eat 7, 9, or 12 meals on New Year's Day for good luck.",
+        options: ["TRUE", "FALSE"],
+        answer: "TRUE",
+        fact: "They believe eating these lucky numbers of meals gives you the strength of that many men in the coming year!"
+      },
+      {
+        round: "Round 2 • Myth or Reality? (1 pt)",
+        type: "tf",
+        question: "Scientists have proved that two snowflakes can easily have the exact same crystal shape.",
+        options: ["TRUE", "FALSE"],
+        answer: "FALSE",
+        fact: "As a snowflake falls through changing temperatures and humidity, its molecular growth becomes completely unique."
+      },
+      {
+        round: "Round 2 • Myth or Reality? (1 pt)",
+        type: "tf",
+        question: "Julius Caesar was the ruler who officially made January 1st the start of the New Year.",
+        options: ["TRUE", "FALSE"],
+        answer: "TRUE",
+        fact: "In 46 BC, he introduced the Julian calendar and named January after Janus, the two-faced Roman god of beginnings."
+      },
+      {
+        round: "Round 2 • Myth or Reality? (1 pt)",
+        type: "tf",
+        question: "In Spain, the tradition of eating 12 grapes at midnight is over 1,000 years old.",
+        options: ["TRUE", "FALSE"],
+        answer: "FALSE",
+        fact: "It actually started in 1909! Winemakers had a huge grape harvest and created the tradition to sell more grapes."
+      },
+
+      // --- ROUND 3: CLEVER RIDDLES ---
+      {
+        round: "Round 3 • Brain-Teaser Riddles (2 pts)",
+        type: "open",
+        question: "I have no lungs, yet I need air. I am not alive, yet I grow in a cozy fireplace. Water destroys me. What am I?",
+        answer: "Fire",
+        fact: "Fire needs oxygen (air) to burn and grows when fed with wood."
+      },
+      {
+        round: "Round 3 • Brain-Teaser Riddles (2 pts)",
+        type: "open",
+        question: "I have a face and two hands, yet no arms or legs. On December 31st, everyone watches me closely at 23:59. What am I?",
+        answer: "A Clock / Watch",
+        fact: "A classic English wordplay riddle: clocks have a 'face' and 'hands'!"
+      },
+      {
+        round: "Round 3 • Brain-Teaser Riddles (2 pts)",
+        type: "open",
+        question: "I am born tall, I wear a bright crown of light, and as the New Year party goes on, I shrink until I disappear. What am I?",
+        answer: "A Candle",
+        fact: "Candles melt down shorter and shorter as their wax burns."
+      },
+      {
+        round: "Round 3 • Brain-Teaser Riddles (2 pts)",
+        type: "open",
+        question: "You can catch me in winter without running. I don't fly, I'm not a ball, and I make you stay in bed drinking tea with lemon. What am I?",
+        answer: "A Cold",
+        fact: "In English, getting sick with a winter virus is called 'to catch a cold'!"
+      },
+      {
+        round: "Round 3 • Brain-Teaser Riddles (2 pts)",
+        type: "open",
+        question: "The more of me you take away from the snow, the bigger I become. What am I?",
+        answer: "A Hole",
+        fact: "If you dig snow out of the ground, the more you remove, the larger the hole gets!"
+      },
+
+      // --- ROUND 4: TRICKY EMOJI MOVIES ---
+      {
+        round: "Round 4 • Winter Movie Emoji Quiz (2 pts)",
+        type: "emoji",
+        question: "Guess this famous winter animated movie:",
+        emoji: "🚂 ❄️ 🎫 🔔",
+        answer: "The Polar Express",
+        fact: "A magical train takes kids to the North Pole on Christmas Eve!"
+      },
+      {
+        round: "Round 4 • Winter Movie Emoji Quiz (2 pts)",
+        type: "emoji",
+        question: "Guess this hilarious comedy:",
+        emoji: "🗽 🧝 🍝 🍁",
+        answer: "Elf",
+        fact: "Buddy the Elf travels to New York and famously eats spaghetti with maple syrup and candy!"
+      },
+      {
+        round: "Round 4 • Winter Movie Emoji Quiz (2 pts)",
+        type: "emoji",
+        question: "Guess this classic story about a greedy old man:",
+        emoji: "👻 👻 👻 💰 🎩",
+        answer: "A Christmas Carol (Scrooge)",
+        fact: "Ebenezer Scrooge is visited by three ghosts (Past, Present, and Future)!"
+      },
+      {
+        round: "Round 4 • Winter Movie Emoji Quiz (2 pts)",
+        type: "emoji",
+        question: "Guess this clever winter time-loop movie:",
+        emoji: "🕰️ 🔁 ❄️ 🦫",
+        answer: "Groundhog Day",
+        fact: "A grumpy TV weatherman gets stuck living the exact same winter day (February 2nd) over and over!"
+      }
+    ];
+
+    // --- Гирлянда ---
+    const garland = document.getElementById("garland");
+    for (let i = 0; i < 36; i++) {
+      const b = document.createElement("div");
+      b.className = "bulb";
+      garland.appendChild(b);
+    }
+
+    // --- Синтезатор звуков (Web Audio API) ---
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      } catch {
+        return null;
+      }
+    }
+
+    function playTone(freq, duration, type = "sine", delay = 0, vol = 0.12) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration);
+    }
+
+    function playCorrect() {
+      playTone(523.25, 0.18, "triangle", 0);
+      playTone(659.25, 0.25, "triangle", 0.09);
+      playTone(783.99, 0.35, "triangle", 0.18);
+    }
+
+    function playWrong() {
+      playTone(220, 0.22, "sawtooth", 0, 0.07);
+      playTone(185, 0.28, "sawtooth", 0.12, 0.07);
+    }
+
+    function playFanfare() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        playTone(f, 0.45, "triangle", idx * 0.12, 0.14);
+      });
+    }
+
+    document.getElementById("sound-btn").addEventListener("click", (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? "🔊 Sound On" : "🔇 Sound Off";
+    });
+
+    // --- Таймер 15 сек ---
+    let timerInterval = null;
+    const timerBtn = document.getElementById("timer-btn");
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerBtn.classList.remove("timer-active");
+      timerBtn.textContent = "⏱️ 15s";
+    }
+
+    timerBtn.addEventListener("click", () => {
+      if (timerInterval) {
+        stopTimer();
+        return;
+      }
+      let sec = 15;
+      timerBtn.classList.add("timer-active");
+      timerBtn.textContent = `⏱️ ${sec}s`;
+      timerInterval = setInterval(() => {
+        sec--;
+        if (sec > 0) {
+          timerBtn.textContent = `⏱️ ${sec}s`;
+          if (sec <= 3) playTone(880, 0.08, "sine", 0, 0.06);
+        } else {
+          stopTimer();
+          playWrong();
+          timerBtn.textContent = "⏰ Time's up!";
+          setTimeout(() => { if (!timerInterval) timerBtn.textContent = "⏱️ 15s"; }, 2000);
+        }
+      }, 1000);
+    });
+
+    // --- Снег и Конфетти на Canvas ---
+    const canvas = document.getElementById("fx-canvas");
+    const ctx2d = canvas.getContext("2d");
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const snowflakes = Array.from({ length: 85 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: Math.random() * 3 + 1.2,
+      speed: Math.random() * 1.4 + 0.5,
+      sway: Math.random() * Math.PI * 2,
+      alpha: Math.random() * 0.6 + 0.3
+    }));
+
+    let confetti = [];
+    function launchConfetti(count = 65) {
+      const colors = ["#ffd166", "#ef476f", "#06d6a0", "#4cc9f0", "#ffffff"];
+      for (let i = 0; i < count; i++) {
+        confetti.push({
+          x: width / 2 + (Math.random() - 0.5) * 200,
+          y: height * 0.45,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.85) * 14,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          life: 1
+        });
+      }
+    }
+
+    function animateCanvas() {
+      ctx2d.clearRect(0, 0, width, height);
+
+      // Снег
+      for (const sf of snowflakes) {
+        sf.y += sf.speed;
+        sf.sway += 0.02;
+        sf.x += Math.sin(sf.sway) * 0.55;
+        if (sf.y > height + 10) {
+          sf.y = -10;
+          sf.x = Math.random() * width;
+        }
+        ctx2d.beginPath();
+        ctx2d.arc(sf.x, sf.y, sf.r, 0, Math.PI * 2);
+        ctx2d.fillStyle = `rgba(255, 255, 255, ${sf.alpha})`;
+        ctx2d.fill();
+      }
+
+      // Конфетти
+      confetti = confetti.filter((c) => c.life > 0.02 && c.y < height + 30);
+      for (const c of confetti) {
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += 0.32;
+        c.vx *= 0.985;
+        c.rot += c.vRot;
+        c.life -= 0.011;
+
+        ctx2d.save();
+        ctx2d.translate(c.x, c.y);
+        ctx2d.rotate((c.rot * Math.PI) / 180);
+        ctx2d.globalAlpha = Math.max(0, c.life);
+        ctx2d.fillStyle = c.color;
+        ctx2d.fillRect(-c.size / 2, -c.size / 2, c.size, c.size * 0.6);
+        ctx2d.restore();
+      }
+
+      requestAnimationFrame(animateCanvas);
+    }
+    animateCanvas();
+
+    // --- Логика викторины ---
+    let currentIndex = 0;
+    const scores = [0, 0, 0];
+
+    const roundBadge = document.getElementById("round-badge");
+    const progressText = document.getElementById("progress-text");
+    const progressFill = document.getElementById("progress-fill");
+    const questionText = document.getElementById("question-text");
+    const emojiBox = document.getElementById("emoji-box");
+    const optionsGrid = document.getElementById("options-grid");
+    const feedbackBox = document.getElementById("feedback-box");
+    const feedbackTitle = document.getElementById("feedback-title");
+    const feedbackFact = document.getElementById("feedback-fact");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+
+    function changeScore(teamIdx, delta) {
+      scores[teamIdx] = Math.max(0, scores[teamIdx] + delta);
+      document.getElementById(`score-${teamIdx}`).textContent = scores[teamIdx];
+    }
+
+    function showFeedback(title, fact, color) {
+      feedbackTitle.textContent = title;
+      feedbackTitle.style.color = color;
+      feedbackFact.textContent = fact || "";
+      feedbackBox.classList.add("visible");
+    }
+
+    function loadQuestion() {
+      stopTimer();
+      optionsGrid.innerHTML = "";
+      optionsGrid.className = "options-grid";
+      feedbackBox.classList.remove("visible");
+      emojiBox.style.display = "none";
+
+      if (currentIndex >= QUESTIONS.length) {
+        showWinner();
+        return;
+      }
+
+      const q = QUESTIONS[currentIndex];
+      roundBadge.textContent = q.round;
+      progressText.textContent = `${currentIndex + 1} / ${QUESTIONS.length}`;
+      progressFill.style.width = `${((currentIndex + 1) / QUESTIONS.length) * 100}%`;
+      questionText.textContent = q.question;
+
+      if (q.type === "emoji") {
+        emojiBox.textContent = q.emoji;
+        emojiBox.style.display = "block";
+      }
+
+      if (q.type === "choice" || q.type === "tf") {
+        if (q.type === "tf") optionsGrid.classList.add("tf-mode");
+
+        q.options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.className = "opt-btn";
+          btn.textContent = opt;
+          btn.addEventListener("click", () => {
+            if (opt === q.answer) {
+              btn.classList.add("correct");
+              showFeedback(`✅ Correct! (${opt})`, q.fact, "#06d6a0");
+              playCorrect();
+              launchConfetti(40);
+            } else {
+              btn.classList.add("wrong");
+              showFeedback("❌ Not quite! Try another option.", "", "#ff8fa3");
+              playWrong();
+            }
+          });
+          optionsGrid.appendChild(btn);
+        });
+      } else {
+        const revBtn = document.createElement("button");
+        revBtn.className = "reveal-btn";
+        revBtn.textContent = "🔍 Reveal Answer & Fact";
+        revBtn.addEventListener("click", () => {
+          showFeedback(`Answer: ${q.answer}`, q.fact, "#ffd166");
+          playCorrect();
+          launchConfetti(40);
+        });
+        optionsGrid.appendChild(revBtn);
+      }
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = false;
+      nextBtn.textContent = currentIndex === QUESTIONS.length - 1 ? "Finish 🏁" : "Next ▶";
+    }
+
+    function showWinner() {
+      roundBadge.textContent = "🎉 GRAND FINALE 🎉";
+      progressText.textContent = "Completed";
+      progressFill.style.width = "100%";
+      emojiBox.textContent = "🏆 🎄 ✨";
+      emojiBox.style.display = "block";
+
+      const maxScore = Math.max(...scores);
+      const winners = scores
+        .map((s, i) => (s === maxScore ? document.getElementById(`team-name-${i}`).value.trim() || `Team ${i + 1}` : null))
+        .filter(Boolean);
+
+      if (maxScore === 0) {
+        questionText.textContent = "Happy New Year to everyone! Thanks for playing!";
+      } else if (winners.length === 1) {
+        questionText.textContent = `The Champion is: ${winners[0]} — ${maxScore} points!`;
+      } else {
+        questionText.textContent = `It's a Tie! ${winners.join(" & ")} — ${maxScore} points!`;
+      }
+
+      const restartBtn = document.createElement("button");
+      restartBtn.className = "reveal-btn";
+      restartBtn.style.background = "linear-gradient(135deg, #f77f00, #fcbf49)";
+      restartBtn.style.color = "#091326";
+      restartBtn.textContent = "🔄 Play Again";
+      restartBtn.addEventListener("click", () => {
+        currentIndex = 0;
+        for (let i = 0; i < 3; i++) {
+          scores[i] = 0;
+          document.getElementById(`score-${i}`).textContent = "0";
+        }
+        loadQuestion();
+      });
+      optionsGrid.appendChild(restartBtn);
+
+      nextBtn.disabled = true;
+      playFanfare();
+      launchConfetti(140);
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        loadQuestion();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < QUESTIONS.length) {
+        currentIndex++;
+        loadQuestion();
+      }
+    });
+
+    // Управление стрелками с клавиатуры
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+      if (e.key === "ArrowRight" && !nextBtn.disabled) nextBtn.click();
+      if (e.key === "ArrowLeft" && !prevBtn.disabled) prevBtn.click();
+    });
+
+    loadQuestion();
+  </script>
+</body>
+</html>
